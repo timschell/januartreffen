@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Januartreffen – Zimmerbuchung</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f5f0e8;
+            --bg-paper: #fffef9;
+            --text-dark: #2c2c2c;
+            --text-muted: #666;
+            --line-color: #333;
+            --room-sleep: #e8f4e8;
+            --room-bath: #e8f0f8;
+            --room-common: #fef9e8;
+            --bed-free: #7cb564;
+            --bed-booked: #d96459;
+            --bed-double: #8b6db5;
+            --accent: #e8a849;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-paper);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e0ddd5;
+        }
+
+        h1 {
+            font-family: 'Architects Daughter', cursive;
+            font-size: 2.5rem;
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .stat-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .stat-dot.free { background: var(--bed-free); }
+        .stat-dot.booked { background: var(--bed-booked); }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .floor-container {
+            background: var(--bg-paper);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e0ddd5;
+            overflow-x: auto;
+        }
+
+        .floor-title {
+            font-family: 'Architects Daughter', cursive;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--line-color);
+            display: inline-block;
+        }
+
+        .floor-plan {
+            min-width: 900px;
+        }
+
+        .floor-plan svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .pfarrhaus-container {
+            background: var(--bg-paper);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e0ddd5;
+        }
+
+        .pfarrhaus-plan {
+            max-width: 400px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal {
+            background: var(--bg-paper);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal h2 {
+            font-family: 'Architects Daughter', cursive;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-room {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            background: #fff;
+            color: var(--text-dark);
+            font-size: 1rem;
+            font-family: 'Nunito', sans-serif;
+            margin-bottom: 0.75rem;
+            transition: border-color 0.2s;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.875rem;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--bed-free);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: var(--bed-booked);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            filter: brightness(1.1);
+        }
+
+        .current-guest {
+            background: #f5f5f5;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .current-guest-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .current-guest-name {
+            font-weight: 600;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            padding: 1rem;
+            background: var(--bg-paper);
+            border-radius: 8px;
+            border: 1px solid #e0ddd5;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .legend-bed {
+            width: 24px;
+            height: 14px;
+            border-radius: 3px;
+            border: 2px solid;
+        }
+
+        .legend-bed.single-free {
+            background: var(--bed-free);
+            border-color: #5a9a48;
+        }
+
+        .legend-bed.double-free {
+            background: var(--bed-double);
+            border-color: #6b5090;
+        }
+
+        .legend-bed.booked {
+            background: var(--bed-booked);
+            border-color: #b84a40;
+        }
+
+        @media (max-width: 768px) {
+            .app { padding: 1rem; }
+            h1 { font-size: 1.8rem; }
+            .stats { gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // KORRIGIERTE Betten-Konfiguration
+        const BEDS = {
+            // Erdgeschoss
+            'zi0-doppel': { room: 'Zimmer 0', type: 'double', floor: 'eg' },
+            'zi1-a': { room: 'Zimmer 1', type: 'single', floor: 'eg' },
+            'zi1-b': { room: 'Zimmer 1', type: 'single', floor: 'eg' },
+            // Dachgeschoss
+            'zi2-a': { room: 'Zimmer 2', type: 'single', floor: 'dg' },
+            'zi2-b': { room: 'Zimmer 2', type: 'single', floor: 'dg' },
+            'zi3-a': { room: 'Zimmer 3', type: 'single', floor: 'dg' },
+            'zi4-doppel': { room: 'Zimmer 4', type: 'double', floor: 'dg' },
+            'zi4-einzel': { room: 'Zimmer 4', type: 'single', floor: 'dg' },
+            'zi5-einzel': { room: 'Zimmer 5', type: 'single', floor: 'dg' },
+            'zi5-doppel': { room: 'Zimmer 5', type: 'double', floor: 'dg' },
+            'zi6-a': { room: 'Zimmer 6', type: 'single', floor: 'dg' },
+            // Pfarrhaus - 2 getrennte Zimmer
+            'pfarr-zi7': { room: 'Pfarrhaus Zimmer 7', type: 'single', floor: 'pfarr' },
+            'pfarr-zi8': { room: 'Pfarrhaus Zimmer 8', type: 'single', floor: 'pfarr' },
+        };
+
+        // Gesamt: 15 Schlafplätze
+        const TOTAL_SLOTS = 16;
+
+        function App() {
+            const [bookings, setBookings] = useState({});
+            const [modalOpen, setModalOpen] = useState(false);
+            const [selectedBed, setSelectedBed] = useState(null);
+            const [inputName, setInputName] = useState("");
+            const [inputName2, setInputName2] = useState("");
+
+            useEffect(() => {
+                loadBookings();
+            }, []);
+
+            const loadBookings = async () => {
+                try {
+                    if (window.storage) {
+                        const result = await window.storage.get('januartreffen-bookings', true);
+                        if (result && result.value) {
+                            setBookings(JSON.parse(result.value));
+                        }
+                    } else {
+                        const saved = localStorage.getItem('januartreffen-bookings');
+                        if (saved) setBookings(JSON.parse(saved));
+                    }
+                } catch (e) {
+                    console.log('Keine Buchungen gefunden');
+                }
+            };
+
+            const saveBookings = async (newBookings) => {
+                try {
+                    if (window.storage) {
+                        await window.storage.set('januartreffen-bookings', JSON.stringify(newBookings), true);
+                    } else {
+                        localStorage.setItem('januartreffen-bookings', JSON.stringify(newBookings));
+                    }
+                } catch (e) {
+                    console.error('Speicherfehler:', e);
+                }
+            };
+
+            const handleBedClick = (bedId) => {
+                setSelectedBed(bedId);
+                const booking = bookings[bedId];
+                setInputName(booking?.name || "");
+                setInputName2(booking?.name2 || "");
+                setModalOpen(true);
+            };
+
+            const handleBook = () => {
+                if (!inputName.trim()) return;
+                const bed = BEDS[selectedBed];
+                const newBookings = {
+                    ...bookings,
+                    [selectedBed]: {
+                        name: inputName.trim(),
+                        name2: bed.type === 'double' ? inputName2.trim() : null,
+                        bookedAt: new Date().toISOString()
+                    }
+                };
+                setBookings(newBookings);
+                saveBookings(newBookings);
+                closeModal();
+            };
+
+            const handleCancel = () => {
+                const newBookings = { ...bookings };
+                delete newBookings[selectedBed];
+                setBookings(newBookings);
+                saveBookings(newBookings);
+                closeModal();
+            };
+
+            const closeModal = () => {
+                setModalOpen(false);
+                setSelectedBed(null);
+                setInputName("");
+                setInputName2("");
+            };
+
+            const countBooked = () => {
+                let count = 0;
+                Object.entries(bookings).forEach(([bedId, booking]) => {
+                    const bed = BEDS[bedId];
+                    if (bed?.type === 'double') {
+                        if (booking.name) count++;
+                        if (booking.name2) count++;
+                    } else {
+                        count++;
+                    }
+                });
+                return count;
+            };
+
+            const bookedCount = countBooked();
+            const freeCount = TOTAL_SLOTS - bookedCount;
+
+            const Bed = ({ id, x, y, width, height, rotation = 0 }) => {
+                const bed = BEDS[id];
+                const booking = bookings[id];
+                const isBooked = !!booking;
+                const isDouble = bed.type === 'double';
+                
+                const fillColor = isBooked ? '#d96459' : (isDouble ? '#8b6db5' : '#7cb564');
+                const strokeColor = isBooked ? '#b84a40' : (isDouble ? '#6b5090' : '#5a9a48');
+                
+                const displayNames = [];
+                if (booking?.name) displayNames.push(booking.name);
+                if (booking?.name2) displayNames.push(booking.name2);
+
+                return (
+                    <g 
+                        transform={`translate(${x}, ${y}) rotate(${rotation})`}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => handleBedClick(id)}
+                    >
+                        <rect
+                            x={0} y={0}
+                            width={width} height={height}
+                            fill={fillColor}
+                            stroke={strokeColor}
+                            strokeWidth="2"
+                            rx="3"
+                        />
+                        <rect
+                            x={2} y={2}
+                            width={width - 4} height={6}
+                            fill={strokeColor}
+                            rx="2"
+                        />
+                        {isDouble ? (
+                            <>
+                                <ellipse cx={width * 0.3} cy={12} rx={8} ry={4} fill="#fff" opacity="0.6" />
+                                <ellipse cx={width * 0.7} cy={12} rx={8} ry={4} fill="#fff" opacity="0.6" />
+                            </>
+                        ) : (
+                            <ellipse cx={width / 2} cy={12} rx={10} ry={4} fill="#fff" opacity="0.6" />
+                        )}
+                        {displayNames.length > 0 && (
+                            <text
+                                x={width / 2}
+                                y={height / 2 + 8}
+                                textAnchor="middle"
+                                fill="white"
+                                fontSize="9"
+                                fontWeight="600"
+                                fontFamily="Nunito, sans-serif"
+                            >
+                                {displayNames.length === 1 ? (
+                                    <tspan>{displayNames[0].substring(0, 10)}</tspan>
+                                ) : (
+                                    <>
+                                        <tspan x={width / 2} dy="-4">{displayNames[0].substring(0, 8)}</tspan>
+                                        <tspan x={width / 2} dy="10">{displayNames[1].substring(0, 8)}</tspan>
+                                    </>
+                                )}
+                            </text>
+                        )}
+                        <rect
+                            x={0} y={0}
+                            width={width} height={height}
+                            fill="white" opacity="0" rx="3"
+                            style={{ transition: 'opacity 0.2s' }}
+                            onMouseEnter={(e) => e.target.style.opacity = '0.15'}
+                            onMouseLeave={(e) => e.target.style.opacity = '0'}
+                        />
+                    </g>
+                );
+            };
+
+            return (
+                <div className="app">
+                    <header>
+                        <h1>🎲 Januartreffen – Zimmerbelegung</h1>
+                        <p className="subtitle">Klicke auf ein Bett um es zu reservieren</p>
+                        <div className="stats">
+                            <div className="stat">
+                                <div className="stat-dot free"></div>
+                                <span><span className="stat-value">{freeCount}</span> frei</span>
+                            </div>
+                            <div className="stat">
+                                <div className="stat-dot booked"></div>
+                                <span><span className="stat-value">{bookedCount}</span> belegt</span>
+                            </div>
+                            <div className="stat">
+                                <span><span className="stat-value">{TOTAL_SLOTS}</span> Plätze gesamt</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Erdgeschoss */}
+                    <div className="floor-container">
+                        <h2 className="floor-title">Erdgeschoss</h2>
+                        <div className="floor-plan">
+                            <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="0" y="0" width="900" height="220" fill="#fafafa" />
+                                
+                                {/* Veranda */}
+                                <rect x="5" y="50" width="45" height="120" fill="none" stroke="#999" strokeWidth="1" strokeDasharray="5,3" />
+                                <text x="27" y="115" textAnchor="middle" fontSize="10" fill="#999">Veranda</text>
+
+                                {/* Hauptgebäude Außenwand */}
+                                <rect x="50" y="20" width="840" height="180" fill="none" stroke="#333" strokeWidth="3" />
+
+                                {/* Zimmer 0 - DOPPELBETT */}
+                                <rect x="50" y="20" width="120" height="180" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
+                                <text x="110" y="45" textAnchor="middle" fontSize="14" fontWeight="600" fill="#333">Zi 0</text>
+                                <Bed id="zi0-doppel" x={60} y={70} width={70} height={55} />
+
+                                {/* Bad bei Zi 0 */}
+                                <rect x="115" y="140" width="50" height="55" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                <text x="140" y="172" textAnchor="middle" fontSize="9" fill="#666">Bad</text>
+
+                                {/* Wohnbereich */}
+                                <rect x="170" y="20" width="250" height="180" fill="#fef9e8" stroke="#333" strokeWidth="2" />
+                                <text x="295" y="110" textAnchor="middle" fontSize="12" fill="#666">Wohnbereich</text>
+                                <rect x="185" y="40" width="60" height="25" rx="5" fill="#d4c4a8" stroke="#b0a080" strokeWidth="1" />
+                                <rect x="185" y="75" width="60" height="25" rx="5" fill="#d4c4a8" stroke="#b0a080" strokeWidth="1" />
+                                <rect x="260" y="55" width="25" height="35" rx="5" fill="#d4c4a8" stroke="#b0a080" strokeWidth="1" />
+                                <rect x="310" y="50" width="90" height="50" rx="3" fill="#c4a882" stroke="#a08060" strokeWidth="1" />
+                                <text x="355" y="80" textAnchor="middle" fontSize="9" fill="#666">Esstisch</text>
+
+                                {/* Küche */}
+                                <rect x="420" y="20" width="130" height="100" fill="#fff5e6" stroke="#333" strokeWidth="2" />
+                                <text x="485" y="75" textAnchor="middle" fontSize="11" fill="#666">Küche</text>
+                                <rect x="425" y="25" width="120" height="20" fill="#ddd" stroke="#999" strokeWidth="1" />
+
+                                {/* Treppe EG */}
+                                <g transform="translate(555, 30)">
+                                    <rect width="60" height="60" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
+                                    <path d="M30,5 L55,30 L30,55 L5,30 Z" fill="none" stroke="#999" strokeWidth="1" />
+                                    <circle cx="30" cy="30" r="8" fill="none" stroke="#999" strokeWidth="1" />
+                                    <text x="30" y="75" textAnchor="middle" fontSize="8" fill="#666">Treppe</text>
+                                </g>
+
+                                {/* Flur */}
+                                <rect x="420" y="120" width="195" height="80" fill="#f5f5f5" stroke="#333" strokeWidth="1" />
+
+                                {/* Zimmer 1 - 2 EINZELBETTEN */}
+                                <rect x="620" y="20" width="180" height="180" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
+                                <text x="710" y="45" textAnchor="middle" fontSize="14" fontWeight="600" fill="#333">Zi 1</text>
+                                <Bed id="zi1-a" x={640} y={60} width={40} height={55} />
+                                <Bed id="zi1-b" x={700} y={60} width={40} height={55} />
+
+                                {/* Bad Zi 1 */}
+                                <rect x="720" y="130" width="70" height="60" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                <text x="755" y="165" textAnchor="middle" fontSize="9" fill="#666">Bad</text>
+
+                                {/* Treppe rechts */}
+                                <g transform="translate(810, 30)">
+                                    <rect width="70" height="70" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
+                                    <path d="M35,10 L60,35 L35,60 L10,35 Z" fill="none" stroke="#999" strokeWidth="1" />
+                                    <text x="35" y="85" textAnchor="middle" fontSize="8" fill="#666">Treppe</text>
+                                </g>
+
+                                {/* Türen */}
+                                <line x1="50" y1="150" x2="50" y2="180" stroke="#fafafa" strokeWidth="4" />
+                                <line x1="620" y1="150" x2="620" y2="180" stroke="#fafafa" strokeWidth="4" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    {/* Dachgeschoss */}
+                    <div className="floor-container">
+                        <h2 className="floor-title">Dachgeschoss</h2>
+                        <div className="floor-plan">
+                            <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="0" y="0" width="900" height="220" fill="#fafafa" />
+                                <rect x="50" y="20" width="840" height="180" fill="none" stroke="#333" strokeWidth="3" />
+
+                                {/* Zimmer 6 - 1 EINZELBETT */}
+                                <rect x="50" y="20" width="90" height="110" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
+                                <text x="95" y="40" textAnchor="middle" fontSize="14" fontWeight="600" fill="#333">Zi 6</text>
+                                <Bed id="zi6-a" x={65} y={50} width={40} height={55} />
+
+                                {/* Bad bei Zi 6 */}
+                                <rect x="50" y="130" width="90" height="70" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                <text x="95" y="170" textAnchor="middle" fontSize="9" fill="#666">Bad</text>
+
+                                {/* Zimmer 5 - 1 EINZELBETT + 1 DOPPELBETT */}
+                                <rect x="140" y="20" width="200" height="180" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
+                                <text x="240" y="45" textAnchor="middle" fontSize="14" fontWeight="600" fill="#333">Zi 5</text>
+                                <Bed id="zi5-doppel" x={155} y={60} width={70} height={55} />
+                                <Bed id="zi5-einzel" x={245} y={60} width={40} height={55} />
+
+                                {/* Treppe Mitte */}
+                                <g transform="translate(345, 30)">
+                                    <rect width="60" height="60" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
+                                    <path d="M30,5 L55,30 L30,55 L5,30 Z" fill="none" stroke="#999" strokeWidth="1" />
+                                    <circle cx="30" cy="30" r="8" fill="none" stroke="#999" strokeWidth="1" />
+                                    <text x="30" y="75" textAnchor="middle" fontSize="8" fill="#666">Treppe</text>
+                                </g>
+
+                                {/* Flur */}
+                                <rect x="340" y="90" width="80" height="110" fill="#f5f5f5" stroke="#333" strokeWidth="1" />
+
+                                {/* Zimmer 4 - 1 DOPPELBETT */}
+                                <rect x="420" y="20" width="130" height="110" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
+                                <text x="485" y="40" textAnchor="middle" fontSize="14" fontWeight="600" fill="#333">Zi 4</text>
+                                <Bed id="zi4-doppel" x={435} y={50} width={70} height={55} />
+                                <Bed id="zi4-einzel" x={515} y={50} width={40} height={55} />
+
+                                {/* Bad Mitte */}
+                                <rect x="420" y="130" width="65" height="70" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                <text x="452" y="170" textAnchor="middle" fontSize="9" fill="#666">Bad</text>
+
+                                {/* Zimmer 3 - 1 EINZELBETT */}
+                                <rect x="550" y="20" width="120" height="110" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
+                                <text x="610" y="40" textAnchor="middle" fontSize="14" fontWeight="600" fill="#333">Zi 3</text>
+                                <Bed id="zi3-a" x={580} y={50} width={40} height={55} />
+
+                                {/* Bad */}
+                                <rect x="550" y="130" width="60" height="70" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                <text x="580" y="170" textAnchor="middle" fontSize="9" fill="#666">Bad</text>
+
+                                {/* Zimmer 2 - 2 EINZELBETTEN */}
+                                <rect x="670" y="20" width="120" height="110" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
+                                <text x="730" y="40" textAnchor="middle" fontSize="14" fontWeight="600" fill="#333">Zi 2</text>
+                                <Bed id="zi2-a" x={685} y={50} width={40} height={55} />
+                                <Bed id="zi2-b" x={735} y={50} width={40} height={55} />
+
+                                {/* Bad rechts */}
+                                <rect x="670" y="130" width="60" height="70" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                <text x="700" y="170" textAnchor="middle" fontSize="9" fill="#666">Bad</text>
+
+                                {/* Treppe rechts */}
+                                <g transform="translate(800, 30)">
+                                    <rect width="80" height="80" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
+                                    <path d="M40,10 L70,40 L40,70 L10,40 Z" fill="none" stroke="#999" strokeWidth="1" />
+                                    <text x="40" y="95" textAnchor="middle" fontSize="8" fill="#666">Treppe</text>
+                                </g>
+
+                                <rect x="740" y="130" width="60" height="70" fill="#f5f5f5" stroke="#333" strokeWidth="1" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    {/* Pfarrhaus - 2 getrennte Zimmer */}
+                    <div className="pfarrhaus-container">
+                        <h2 className="floor-title">⛪ Pfarrhaus (nebenan)</h2>
+                        <div className="pfarrhaus-plan">
+                            <svg viewBox="0 0 350 140" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="0" y="0" width="350" height="140" fill="#fafafa" />
+                                
+                                {/* Zimmer 7 */}
+                                <rect x="10" y="10" width="150" height="120" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
+                                <text x="85" y="35" textAnchor="middle" fontSize="12" fontWeight="600" fill="#333">Zimmer 7</text>
+                                <Bed id="pfarr-zi7" x={55} y={50} width={40} height={55} />
+                                
+                                {/* Zimmer 8 */}
+                                <rect x="180" y="10" width="150" height="120" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
+                                <text x="255" y="35" textAnchor="middle" fontSize="12" fontWeight="600" fill="#333">Zimmer 8</text>
+                                <Bed id="pfarr-zi8" x={225} y={50} width={40} height={55} />
+
+                                {/* Trennwand-Markierung */}
+                                <line x1="170" y1="10" x2="170" y2="130" stroke="#333" strokeWidth="2" strokeDasharray="5,3" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    {/* Legende */}
+                    <div className="legend">
+                        <div className="legend-item">
+                            <div className="legend-bed single-free"></div>
+                            <span>Einzelbett frei</span>
+                        </div>
+                        <div className="legend-item">
+                            <div className="legend-bed double-free"></div>
+                            <span>Doppelbett frei</span>
+                        </div>
+                        <div className="legend-item">
+                            <div className="legend-bed booked"></div>
+                            <span>Belegt</span>
+                        </div>
+                    </div>
+
+                    {/* Modal */}
+                    {modalOpen && selectedBed && (
+                        <div className="modal-overlay" onClick={closeModal}>
+                            <div className="modal" onClick={e => e.stopPropagation()}>
+                                <h2>{bookings[selectedBed] ? '📝 Buchung bearbeiten' : '✨ Bett reservieren'}</h2>
+                                <p className="modal-room">
+                                    {BEDS[selectedBed].room} – {BEDS[selectedBed].type === 'double' ? 'Doppelbett' : 'Einzelbett'}
+                                </p>
+
+                                {bookings[selectedBed] && (
+                                    <div className="current-guest">
+                                        <div className="current-guest-label">Aktuell gebucht:</div>
+                                        <div className="current-guest-name">
+                                            {bookings[selectedBed].name}
+                                            {bookings[selectedBed].name2 && ` & ${bookings[selectedBed].name2}`}
+                                        </div>
+                                    </div>
+                                )}
+
+                                <input
+                                    type="text"
+                                    className="modal-input"
+                                    placeholder={BEDS[selectedBed].type === 'double' ? "Name Person 1" : "Dein Name"}
+                                    value={inputName}
+                                    onChange={e => setInputName(e.target.value)}
+                                    autoFocus
+                                    onKeyDown={e => e.key === 'Enter' && handleBook()}
+                                />
+
+                                {BEDS[selectedBed].type === 'double' && (
+                                    <input
+                                        type="text"
+                                        className="modal-input"
+                                        placeholder="Name Person 2 (optional)"
+                                        value={inputName2}
+                                        onChange={e => setInputName2(e.target.value)}
+                                        onKeyDown={e => e.key === 'Enter' && handleBook()}
+                                    />
+                                )}
+
+                                <div className="modal-buttons">
+                                    <button className="btn btn-secondary" onClick={closeModal}>
+                                        Abbrechen
+                                    </button>
+                                    {bookings[selectedBed] && (
+                                        <button className="btn btn-danger" onClick={handleCancel}>
+                                            Stornieren
+                                        </button>
+                                    )}
+                                    <button className="btn btn-primary" onClick={handleBook}>
+                                        {bookings[selectedBed] ? 'Ändern' : 'Buchen'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
