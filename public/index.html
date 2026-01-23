@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Januartreffen – Zimmerbuchung</title>
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
     <style>
         :root {
             --bg-primary: #f5f0e8;
@@ -25,17 +26,23 @@
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
+        html { 
+            font-size: 16px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
             font-family: 'Nunito', sans-serif;
             background: var(--bg-primary);
             color: var(--text-dark);
             min-height: 100vh;
+            min-height: -webkit-fill-available;
         }
 
         .app {
-            max-width: 1400px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 1.5rem;
+            padding: 1rem;
         }
 
         .loading {
@@ -51,16 +58,17 @@
             background: #fee;
             border: 1px solid #fcc;
             color: #c00;
-            padding: 1rem;
+            padding: 0.75rem;
             border-radius: 8px;
             margin-bottom: 1rem;
             text-align: center;
+            font-size: 0.9rem;
         }
 
         header {
             text-align: center;
-            margin-bottom: 1.5rem;
-            padding: 1.5rem;
+            margin-bottom: 1rem;
+            padding: 1.25rem 1rem;
             background: var(--bg-paper);
             border-radius: 12px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.08);
@@ -69,108 +77,280 @@
 
         h1 {
             font-family: 'Architects Daughter', cursive;
-            font-size: 2.5rem;
+            font-size: 1.6rem;
             color: var(--text-dark);
             margin-bottom: 0.25rem;
         }
 
-        .subtitle { color: var(--text-muted); font-size: 1rem; }
+        .subtitle { 
+            color: var(--text-muted); 
+            font-size: 0.9rem; 
+        }
 
         .stats {
             display: flex;
             justify-content: center;
-            gap: 2rem;
-            margin-top: 1rem;
+            gap: 1rem;
+            margin-top: 0.75rem;
             flex-wrap: wrap;
         }
 
         .stat {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.95rem;
+            gap: 0.4rem;
+            font-size: 0.85rem;
         }
 
         .stat-dot {
-            width: 16px;
-            height: 16px;
+            width: 14px;
+            height: 14px;
             border-radius: 4px;
         }
 
         .stat-dot.free { background: var(--bed-free); }
         .stat-dot.booked { background: var(--bed-booked); }
 
-        .stat-value { font-weight: 700; font-size: 1.1rem; }
+        .stat-value { font-weight: 700; }
 
+        /* Floor Plan Container - Mobile Scrollable */
         .floor-container {
             background: var(--bg-paper);
             border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
             box-shadow: 0 2px 10px rgba(0,0,0,0.08);
             border: 1px solid #e0ddd5;
-            overflow-x: auto;
+        }
+
+        .floor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
         }
 
         .floor-title {
             font-family: 'Architects Daughter', cursive;
-            font-size: 1.4rem;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
+            font-size: 1.2rem;
+            padding-bottom: 0.25rem;
             border-bottom: 2px solid var(--line-color);
-            display: inline-block;
         }
 
-        .floor-plan { min-width: 950px; }
-        .floor-plan svg { width: 100%; height: auto; display: block; }
+        .scroll-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
 
+        .floor-plan-wrapper {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            margin: 0 -0.5rem;
+            padding: 0 0.5rem 0.5rem;
+        }
+
+        .floor-plan {
+            min-width: 700px;
+        }
+
+        .floor-plan svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            touch-action: pan-x;
+        }
+
+        /* Pfarrhaus - kompakter */
         .pfarrhaus-container {
             background: var(--bg-paper);
             border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
             box-shadow: 0 2px 10px rgba(0,0,0,0.08);
             border: 1px solid #e0ddd5;
         }
 
-        .pfarrhaus-plan { max-width: 400px; }
+        .pfarrhaus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
 
+        .pfarrhaus-bed {
+            background: var(--bed-free);
+            border: 2px solid #5a9a48;
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .pfarrhaus-bed.booked {
+            background: var(--bed-booked);
+            border-color: #b84a40;
+        }
+
+        .pfarrhaus-bed:active {
+            transform: scale(0.98);
+        }
+
+        .pfarrhaus-bed-label {
+            font-size: 0.75rem;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .pfarrhaus-bed-name {
+            font-weight: 700;
+            color: white;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+            word-break: break-word;
+        }
+
+        /* Grundriss Bild Button */
+        .show-plan-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .show-plan-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Lightbox für Grundriss */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        .lightbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .lightbox-title {
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .lightbox-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-image-container {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .lightbox-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .lightbox-hint {
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Modal */
         .modal-overlay {
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.5);
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
             z-index: 1000;
-            padding: 1rem;
+            padding: 0;
         }
 
         .modal {
             background: var(--bg-paper);
-            border-radius: 16px;
-            padding: 2rem;
-            max-width: 400px;
+            border-radius: 20px 20px 0 0;
+            padding: 1.5rem;
             width: 100%;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: #ddd;
+            border-radius: 2px;
+            margin: 0 auto 1rem;
         }
 
         .modal h2 {
             font-family: 'Architects Daughter', cursive;
-            font-size: 1.5rem;
-            margin-bottom: 0.5rem;
+            font-size: 1.4rem;
+            margin-bottom: 0.25rem;
         }
 
         .modal-room {
             color: var(--text-muted);
             margin-bottom: 1rem;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
         }
 
         .modal-input {
             width: 100%;
-            padding: 0.875rem 1rem;
-            border-radius: 8px;
+            padding: 1rem;
+            border-radius: 10px;
             border: 2px solid #ddd;
             background: #fff;
             color: var(--text-dark);
@@ -178,9 +358,13 @@
             font-family: 'Nunito', sans-serif;
             margin-bottom: 0.75rem;
             transition: border-color 0.2s;
+            -webkit-appearance: none;
         }
 
-        .modal-input:focus { outline: none; border-color: var(--accent); }
+        .modal-input:focus { 
+            outline: none; 
+            border-color: var(--accent); 
+        }
 
         .modal-buttons {
             display: flex;
@@ -190,23 +374,22 @@
 
         .btn {
             flex: 1;
-            padding: 0.875rem;
-            border-radius: 8px;
+            padding: 1rem;
+            border-radius: 10px;
             border: none;
             font-family: 'Nunito', sans-serif;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
+            -webkit-appearance: none;
         }
 
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
         .btn-primary { background: var(--bed-free); color: white; }
-        .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
         .btn-secondary { background: #e0e0e0; color: var(--text-dark); }
-        .btn-secondary:hover:not(:disabled) { background: #d0d0d0; }
         .btn-danger { background: var(--bed-booked); color: white; }
-        .btn-danger:hover:not(:disabled) { filter: brightness(1.1); }
 
         .current-guest {
             background: #f5f5f5;
@@ -215,31 +398,37 @@
             margin-bottom: 1rem;
         }
 
-        .current-guest-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+        .current-guest-label { 
+            font-size: 0.75rem; 
+            color: var(--text-muted); 
+            margin-bottom: 0.25rem; 
+        }
+        
         .current-guest-name { font-weight: 600; }
 
+        /* Legende */
         .legend {
             display: flex;
             justify-content: center;
-            gap: 1.5rem;
+            gap: 1rem;
             flex-wrap: wrap;
-            padding: 1rem;
+            padding: 0.75rem;
             background: var(--bg-paper);
             border-radius: 8px;
             border: 1px solid #e0ddd5;
+            font-size: 0.8rem;
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.85rem;
+            gap: 0.4rem;
             color: var(--text-muted);
         }
 
         .legend-bed {
-            width: 24px;
-            height: 14px;
+            width: 20px;
+            height: 12px;
             border-radius: 3px;
             border: 2px solid;
         }
@@ -248,10 +437,32 @@
         .legend-bed.double-free { background: var(--bed-double); border-color: #6b5090; }
         .legend-bed.booked { background: var(--bed-booked); border-color: #b84a40; }
 
-        @media (max-width: 768px) {
-            .app { padding: 1rem; }
-            h1 { font-size: 1.8rem; }
-            .stats { gap: 1rem; }
+        /* Desktop Anpassungen */
+        @media (min-width: 768px) {
+            .app { padding: 1.5rem; }
+            h1 { font-size: 2.2rem; }
+            .subtitle { font-size: 1rem; }
+            .stats { gap: 2rem; }
+            .stat { font-size: 0.95rem; }
+            .floor-title { font-size: 1.4rem; }
+            .scroll-hint { display: none; }
+            .floor-plan { min-width: 850px; }
+            
+            .modal-overlay {
+                align-items: center;
+                padding: 1rem;
+            }
+            
+            .modal {
+                border-radius: 16px;
+                max-height: 90vh;
+            }
+            
+            .modal-handle { display: none; }
+            
+            .pfarrhaus-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
         }
     </style>
 </head>
@@ -264,9 +475,11 @@
         const API_URL = '/api';
 
         const BEDS = {
+            // Haupthaus Erdgeschoss
             'zi0-doppel': { room: 'Zimmer 0', type: 'double', floor: 'eg' },
             'zi1-a': { room: 'Zimmer 1', type: 'single', floor: 'eg' },
             'zi1-b': { room: 'Zimmer 1', type: 'single', floor: 'eg' },
+            // Haupthaus Dachgeschoss
             'zi2-a': { room: 'Zimmer 2', type: 'single', floor: 'dg' },
             'zi2-b': { room: 'Zimmer 2', type: 'single', floor: 'dg' },
             'zi3-a': { room: 'Zimmer 3', type: 'single', floor: 'dg' },
@@ -275,11 +488,16 @@
             'zi5-einzel': { room: 'Zimmer 5', type: 'single', floor: 'dg' },
             'zi5-doppel': { room: 'Zimmer 5', type: 'double', floor: 'dg' },
             'zi6-a': { room: 'Zimmer 6', type: 'single', floor: 'dg' },
-            'pfarr-zi7': { room: 'Pfarrhaus Zimmer 7', type: 'single', floor: 'pfarr' },
-            'pfarr-zi8': { room: 'Pfarrhaus Zimmer 8', type: 'single', floor: 'pfarr' },
+            // Pfarrhaus - 5 Betten
+            'pfarr-1': { room: 'Pfarrhaus', type: 'single', floor: 'pfarr' },
+            'pfarr-2': { room: 'Pfarrhaus', type: 'single', floor: 'pfarr' },
+            'pfarr-3': { room: 'Pfarrhaus', type: 'single', floor: 'pfarr' },
+            'pfarr-4': { room: 'Pfarrhaus', type: 'single', floor: 'pfarr' },
+            'pfarr-5': { room: 'Pfarrhaus', type: 'single', floor: 'pfarr' },
         };
 
-        const TOTAL_SLOTS = 16;
+        // 14 Haupthaus + 5 Pfarrhaus = 19 Plätze
+        const TOTAL_SLOTS = 19;
 
         function App() {
             const [bookings, setBookings] = useState({});
@@ -290,6 +508,7 @@
             const [selectedBed, setSelectedBed] = useState(null);
             const [inputName, setInputName] = useState("");
             const [inputName2, setInputName2] = useState("");
+            const [showPlan, setShowPlan] = useState(false);
 
             useEffect(() => { loadBookings(); }, []);
 
@@ -303,7 +522,7 @@
                     setBookings(data);
                 } catch (err) {
                     console.error('Ladefehler:', err);
-                    setError('Buchungen konnten nicht geladen werden. Bitte Seite neu laden.');
+                    setError('Buchungen konnten nicht geladen werden.');
                 } finally {
                     setLoading(false);
                 }
@@ -395,33 +614,53 @@
                 if (booking?.name2) displayNames.push(booking.name2);
 
                 return (
-                    <g transform={`translate(${x}, ${y})`} style={{ cursor: 'pointer' }} onClick={() => handleBedClick(id)}>
-                        <rect x={0} y={0} width={width} height={height} fill={fillColor} stroke={strokeColor} strokeWidth="2" rx="3" />
-                        <rect x={2} y={2} width={width - 4} height={6} fill={strokeColor} rx="2" />
+                    <g 
+                        transform={`translate(${x}, ${y})`} 
+                        style={{ cursor: 'pointer' }} 
+                        onClick={() => handleBedClick(id)}
+                        role="button"
+                        tabIndex={0}
+                    >
+                        <rect x={0} y={0} width={width} height={height} fill={fillColor} stroke={strokeColor} strokeWidth="2" rx="4" />
+                        <rect x={2} y={2} width={width - 4} height={7} fill={strokeColor} rx="2" />
                         {isDouble ? (
                             <>
-                                <ellipse cx={width * 0.3} cy={12} rx={7} ry={3} fill="#fff" opacity="0.6" />
-                                <ellipse cx={width * 0.7} cy={12} rx={7} ry={3} fill="#fff" opacity="0.6" />
+                                <ellipse cx={width * 0.3} cy={14} rx={8} ry={4} fill="#fff" opacity="0.6" />
+                                <ellipse cx={width * 0.7} cy={14} rx={8} ry={4} fill="#fff" opacity="0.6" />
                             </>
                         ) : (
-                            <ellipse cx={width / 2} cy={12} rx={8} ry={3} fill="#fff" opacity="0.6" />
+                            <ellipse cx={width / 2} cy={14} rx={10} ry={4} fill="#fff" opacity="0.6" />
                         )}
                         {displayNames.length > 0 && (
-                            <text x={width / 2} y={height / 2 + 8} textAnchor="middle" fill="white" fontSize="8" fontWeight="600" fontFamily="Nunito, sans-serif">
+                            <text x={width / 2} y={height / 2 + 10} textAnchor="middle" fill="white" fontSize="9" fontWeight="600" fontFamily="Nunito, sans-serif">
                                 {displayNames.length === 1 ? (
-                                    <tspan>{displayNames[0].substring(0, 10)}</tspan>
+                                    <tspan>{displayNames[0].substring(0, 9)}</tspan>
                                 ) : (
                                     <>
-                                        <tspan x={width / 2} dy="-3">{displayNames[0].substring(0, 8)}</tspan>
-                                        <tspan x={width / 2} dy="9">{displayNames[1].substring(0, 8)}</tspan>
+                                        <tspan x={width / 2} dy="-4">{displayNames[0].substring(0, 7)}</tspan>
+                                        <tspan x={width / 2} dy="10">{displayNames[1].substring(0, 7)}</tspan>
                                     </>
                                 )}
                             </text>
                         )}
-                        <rect x={0} y={0} width={width} height={height} fill="white" opacity="0" rx="3"
-                            onMouseEnter={(e) => e.target.style.opacity = '0.15'}
-                            onMouseLeave={(e) => e.target.style.opacity = '0'} />
                     </g>
+                );
+            };
+
+            const PfarrhausBed = ({ id, label }) => {
+                const booking = bookings[id];
+                const isBooked = !!booking;
+
+                return (
+                    <div 
+                        className={`pfarrhaus-bed ${isBooked ? 'booked' : ''}`}
+                        onClick={() => handleBedClick(id)}
+                    >
+                        <div className="pfarrhaus-bed-label">{label}</div>
+                        <div className="pfarrhaus-bed-name">
+                            {isBooked ? booking.name : 'Frei'}
+                        </div>
+                    </div>
                 );
             };
 
@@ -434,8 +673,8 @@
                     {error && <div className="error-banner">⚠️ {error}</div>}
 
                     <header>
-                        <h1>🎲 Januartreffen – Zimmerbelegung</h1>
-                        <p className="subtitle">Klicke auf ein Bett um es zu reservieren</p>
+                        <h1>🎲 Januartreffen</h1>
+                        <p className="subtitle">Zimmerbelegung – tippe auf ein Bett</p>
                         <div className="stats">
                             <div className="stat">
                                 <div className="stat-dot free"></div>
@@ -446,183 +685,170 @@
                                 <span><span className="stat-value">{bookedCount}</span> belegt</span>
                             </div>
                             <div className="stat">
-                                <span><span className="stat-value">{TOTAL_SLOTS}</span> Plätze gesamt</span>
+                                <span><span className="stat-value">{TOTAL_SLOTS}</span> gesamt</span>
                             </div>
                         </div>
                     </header>
 
+                    {/* Button für Original-Grundriss */}
+                    <button className="show-plan-btn" onClick={() => setShowPlan(true)}>
+                        🗺️ Original-Grundriss anzeigen
+                    </button>
+
                     {/* Erdgeschoss */}
                     <div className="floor-container">
-                        <h2 className="floor-title">Grundriss Erdgeschoss</h2>
-                        <div className="floor-plan">
-                            <svg viewBox="0 0 950 200" xmlns="http://www.w3.org/2000/svg">
-                                {/* Hintergrund */}
-                                <rect x="0" y="0" width="950" height="200" fill="#fafafa" />
-                                
-                                {/* Veranda - gestrichelt links */}
-                                <rect x="5" y="40" width="40" height="100" fill="none" stroke="#999" strokeWidth="1" strokeDasharray="4,2" />
-                                <text x="25" y="95" textAnchor="middle" fontSize="9" fill="#999" style={{writingMode: 'vertical-rl'}}>Veranda</text>
+                        <div className="floor-header">
+                            <h2 className="floor-title">Erdgeschoss</h2>
+                            <span className="scroll-hint">👆 Wischen zum Scrollen</span>
+                        </div>
+                        <div className="floor-plan-wrapper">
+                            <div className="floor-plan">
+                                <svg viewBox="0 0 750 180" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="0" y="0" width="750" height="180" fill="#fafafa" />
+                                    
+                                    {/* Veranda */}
+                                    <rect x="5" y="35" width="30" height="90" fill="none" stroke="#aaa" strokeWidth="1" strokeDasharray="4,2" />
+                                    <text x="20" y="85" textAnchor="middle" fontSize="8" fill="#aaa" transform="rotate(-90, 20, 85)">Veranda</text>
 
-                                {/* Hauptgebäude Außenwand */}
-                                <rect x="45" y="10" width="770" height="180" fill="none" stroke="#333" strokeWidth="3" />
+                                    {/* Hauptwand */}
+                                    <rect x="35" y="10" width="630" height="160" fill="none" stroke="#333" strokeWidth="2.5" />
 
-                                {/* ===== ZIMMER 0 - links ===== */}
-                                <rect x="45" y="10" width="120" height="180" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
-                                <text x="105" y="35" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#333">Zi 0</text>
-                                {/* Doppelbett in Zi 0 */}
-                                <Bed id="zi0-doppel" x={55} y={60} width={65} height={50} />
-                                {/* Bad oben rechts in Zi 0 */}
-                                <rect x="125" y="15" width="35" height="45" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
-                                <text x="142" y="42" textAnchor="middle" fontSize="8" fill="#666">Bad</text>
+                                    {/* Zimmer 0 */}
+                                    <rect x="35" y="10" width="100" height="160" fill="#e8f4e8" stroke="#333" strokeWidth="1.5" />
+                                    <text x="85" y="30" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#333">Zi 0</text>
+                                    <Bed id="zi0-doppel" x={48} y={50} width={70} height={55} />
+                                    <rect x="100" y="15" width="30" height="40" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                    <text x="115" y="38" textAnchor="middle" fontSize="7" fill="#666">Bad</text>
 
-                                {/* ===== WOHNBEREICH ===== */}
-                                <rect x="165" y="10" width="220" height="180" fill="#fef9e8" stroke="#333" strokeWidth="2" />
-                                {/* Sofas links */}
-                                <rect x="175" y="30" width="50" height="22" rx="4" fill="#d4c4a8" stroke="#b0a080" strokeWidth="1" />
-                                <rect x="175" y="60" width="50" height="22" rx="4" fill="#d4c4a8" stroke="#b0a080" strokeWidth="1" />
-                                <rect x="230" y="40" width="22" height="35" rx="4" fill="#d4c4a8" stroke="#b0a080" strokeWidth="1" />
-                                {/* Esstisch */}
-                                <rect x="280" y="35" width="90" height="45" rx="3" fill="#c4a882" stroke="#a08060" strokeWidth="1" />
-                                <text x="325" y="62" textAnchor="middle" fontSize="9" fill="#666">Esstisch</text>
-                                <text x="277" y="140" textAnchor="middle" fontSize="11" fill="#888">Wohnbereich</text>
+                                    {/* Wohnbereich */}
+                                    <rect x="135" y="10" width="180" height="160" fill="#fef9e8" stroke="#333" strokeWidth="1.5" />
+                                    <rect x="148" y="28" width="45" height="20" rx="3" fill="#d4c4a8" stroke="#b0a080" strokeWidth="1" />
+                                    <rect x="148" y="55" width="45" height="20" rx="3" fill="#d4c4a8" stroke="#b0a080" strokeWidth="1" />
+                                    <rect x="230" y="35" width="70" height="40" rx="2" fill="#c4a882" stroke="#a08060" strokeWidth="1" />
+                                    <text x="265" y="58" textAnchor="middle" fontSize="8" fill="#666">Esstisch</text>
+                                    <text x="225" y="130" textAnchor="middle" fontSize="10" fill="#999">Wohnbereich</text>
 
-                                {/* ===== KÜCHE - oben mitte ===== */}
-                                <rect x="385" y="10" width="120" height="85" fill="#fff5e6" stroke="#333" strokeWidth="2" />
-                                {/* Küchenzeile oben */}
-                                <rect x="390" y="15" width="110" height="18" fill="#ddd" stroke="#999" strokeWidth="1" />
-                                <text x="445" y="60" textAnchor="middle" fontSize="11" fill="#666">Küche</text>
+                                    {/* Küche */}
+                                    <rect x="315" y="10" width="100" height="75" fill="#fff5e6" stroke="#333" strokeWidth="1.5" />
+                                    <rect x="320" y="15" width="90" height="15" fill="#ddd" stroke="#999" strokeWidth="1" />
+                                    <text x="365" y="55" textAnchor="middle" fontSize="10" fill="#666">Küche</text>
 
-                                {/* ===== TREPPE MITTE (Wendeltreppe) ===== */}
-                                <rect x="505" y="10" width="55" height="55" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
-                                <circle cx="532" cy="37" r="20" fill="none" stroke="#999" strokeWidth="1" />
-                                <circle cx="532" cy="37" r="5" fill="#999" />
-                                <text x="532" y="75" textAnchor="middle" fontSize="8" fill="#666">Treppe</text>
+                                    {/* Treppe Mitte */}
+                                    <rect x="415" y="10" width="45" height="45" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
+                                    <circle cx="437" cy="32" r="16" fill="none" stroke="#999" strokeWidth="1" />
+                                    <circle cx="437" cy="32" r="4" fill="#999" />
+                                    <text x="437" y="65" textAnchor="middle" fontSize="7" fill="#666">Treppe</text>
 
-                                {/* ===== FLUR unten mitte ===== */}
-                                <rect x="385" y="95" width="175" height="95" fill="#f5f5f5" stroke="#333" strokeWidth="1" />
-                                <text x="472" y="150" textAnchor="middle" fontSize="10" fill="#999">Flur</text>
+                                    {/* Flur */}
+                                    <rect x="315" y="85" width="145" height="85" fill="#f5f5f5" stroke="#333" strokeWidth="1" />
+                                    <text x="387" y="135" textAnchor="middle" fontSize="9" fill="#aaa">Flur</text>
 
-                                {/* ===== ZIMMER 1 - rechts ===== */}
-                                <rect x="560" y="10" width="165" height="180" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
-                                <text x="642" y="35" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#333">Zi 1</text>
-                                {/* 2 Einzelbetten in Zi 1 */}
-                                <Bed id="zi1-a" x={580} y={55} width={38} height={48} />
-                                <Bed id="zi1-b" x={635} y={55} width={38} height={48} />
-                                {/* Bad unten rechts in Zi 1 */}
-                                <rect x="670" y="125" width="50" height="60" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
-                                <text x="695" y="160" textAnchor="middle" fontSize="8" fill="#666">Bad</text>
+                                    {/* Zimmer 1 */}
+                                    <rect x="460" y="10" width="135" height="160" fill="#e8f4e8" stroke="#333" strokeWidth="1.5" />
+                                    <text x="527" y="30" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#333">Zi 1</text>
+                                    <Bed id="zi1-a" x={478} y={48} width={42} height={52} />
+                                    <Bed id="zi1-b" x={535} y={48} width={42} height={52} />
+                                    <rect x="545" y="115" width="45" height="50" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                    <text x="567" y="145" textAnchor="middle" fontSize="7" fill="#666">Bad</text>
 
-                                {/* ===== TREPPE RECHTS (Wendeltreppe) ===== */}
-                                <rect x="725" y="10" width="55" height="55" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
-                                <circle cx="752" cy="37" r="20" fill="none" stroke="#999" strokeWidth="1" />
-                                <circle cx="752" cy="37" r="5" fill="#999" />
-                                <text x="752" y="75" textAnchor="middle" fontSize="8" fill="#666">Treppe</text>
+                                    {/* Treppe rechts */}
+                                    <rect x="595" y="10" width="45" height="45" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
+                                    <circle cx="617" cy="32" r="16" fill="none" stroke="#999" strokeWidth="1" />
+                                    <circle cx="617" cy="32" r="4" fill="#999" />
+                                    <text x="617" y="65" textAnchor="middle" fontSize="7" fill="#666">Treppe</text>
 
-                                {/* ===== ANBAU rechts (grau im Original) ===== */}
-                                <rect x="815" y="10" width="80" height="180" fill="#e8e8e8" stroke="#333" strokeWidth="2" />
-                                <text x="855" y="100" textAnchor="middle" fontSize="9" fill="#999">(Anbau)</text>
-
-                                {/* Türöffnungen */}
-                                <line x1="45" y1="130" x2="45" y2="160" stroke="#fafafa" strokeWidth="4" />
-                                <line x1="560" y1="130" x2="560" y2="160" stroke="#e8f4e8" strokeWidth="4" />
-                            </svg>
+                                    {/* Anbau */}
+                                    <rect x="665" y="10" width="60" height="160" fill="#eee" stroke="#333" strokeWidth="1.5" />
+                                </svg>
+                            </div>
                         </div>
                     </div>
 
                     {/* Dachgeschoss */}
                     <div className="floor-container">
-                        <h2 className="floor-title">Grundriss Dachgeschoss</h2>
-                        <div className="floor-plan">
-                            <svg viewBox="0 0 950 200" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="0" y="0" width="950" height="200" fill="#fafafa" />
+                        <div className="floor-header">
+                            <h2 className="floor-title">Dachgeschoss</h2>
+                            <span className="scroll-hint">👆 Wischen zum Scrollen</span>
+                        </div>
+                        <div className="floor-plan-wrapper">
+                            <div className="floor-plan">
+                                <svg viewBox="0 0 750 180" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="0" y="0" width="750" height="180" fill="#fafafa" />
+                                    <rect x="35" y="10" width="680" height="160" fill="none" stroke="#333" strokeWidth="2.5" />
 
-                                {/* Hauptgebäude Außenwand */}
-                                <rect x="45" y="10" width="850" height="180" fill="none" stroke="#333" strokeWidth="3" />
+                                    {/* Zimmer 6 */}
+                                    <rect x="35" y="10" width="65" height="85" fill="#e8f4e8" stroke="#333" strokeWidth="1.5" />
+                                    <text x="67" y="28" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#333">Zi 6</text>
+                                    <Bed id="zi6-a" x={48} y={38} width={40} height={48} />
+                                    <rect x="35" y="95" width="65" height="75" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                    <text x="67" y="138" textAnchor="middle" fontSize="7" fill="#666">Bad</text>
 
-                                {/* ===== ZIMMER 6 - ganz links (klein) ===== */}
-                                <rect x="45" y="10" width="80" height="100" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
-                                <text x="85" y="30" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#333">Zi 6</text>
-                                <Bed id="zi6-a" x={60} y={40} width={38} height={48} />
-                                {/* Bad unter Zi 6 */}
-                                <rect x="45" y="110" width="80" height="80" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
-                                <text x="85" y="155" textAnchor="middle" fontSize="8" fill="#666">Bad</text>
+                                    {/* Zimmer 5 */}
+                                    <rect x="100" y="10" width="145" height="160" fill="#e8f4e8" stroke="#333" strokeWidth="1.5" />
+                                    <text x="172" y="28" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#333">Zi 5</text>
+                                    <Bed id="zi5-doppel" x={115} y={40} width={70} height={55} />
+                                    <Bed id="zi5-einzel" x={195} y={40} width={40} height={55} />
 
-                                {/* ===== ZIMMER 5 - groß ===== */}
-                                <rect x="125" y="10" width="180" height="180" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
-                                <text x="215" y="30" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#333">Zi 5</text>
-                                {/* Doppelbett + Einzelbett nebeneinander */}
-                                <Bed id="zi5-doppel" x={140} y={45} width={65} height={50} />
-                                <Bed id="zi5-einzel" x={220} y={45} width={38} height={50} />
+                                    {/* Treppe */}
+                                    <rect x="245" y="10" width="45" height="45" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
+                                    <circle cx="267" cy="32" r="16" fill="none" stroke="#999" strokeWidth="1" />
+                                    <circle cx="267" cy="32" r="4" fill="#999" />
+                                    <text x="267" y="65" textAnchor="middle" fontSize="7" fill="#666">Treppe</text>
 
-                                {/* ===== TREPPE MITTE ===== */}
-                                <rect x="305" y="10" width="55" height="55" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
-                                <circle cx="332" cy="37" r="20" fill="none" stroke="#999" strokeWidth="1" />
-                                <circle cx="332" cy="37" r="5" fill="#999" />
-                                <text x="332" y="75" textAnchor="middle" fontSize="8" fill="#666">Treppe</text>
+                                    {/* Flur */}
+                                    <rect x="245" y="55" width="45" height="115" fill="#f5f5f5" stroke="#333" strokeWidth="1" />
 
-                                {/* Flur unter Treppe */}
-                                <rect x="305" y="65" width="55" height="125" fill="#f5f5f5" stroke="#333" strokeWidth="1" />
+                                    {/* Zimmer 4 */}
+                                    <rect x="290" y="10" width="115" height="85" fill="#e8f4e8" stroke="#333" strokeWidth="1.5" />
+                                    <text x="347" y="28" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#333">Zi 4</text>
+                                    <Bed id="zi4-doppel" x={303} y={38} width={65} height={48} />
+                                    <Bed id="zi4-einzel" x={378} y={38} width={38} height={48} />
+                                    <rect x="290" y="95" width="55" height="75" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                    <text x="317" y="138" textAnchor="middle" fontSize="7" fill="#666">Bad</text>
 
-                                {/* ===== ZIMMER 4 ===== */}
-                                <rect x="360" y="10" width="140" height="100" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
-                                <text x="430" y="30" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#333">Zi 4</text>
-                                {/* Doppelbett + Einzelbett */}
-                                <Bed id="zi4-doppel" x={375} y={40} width={65} height={50} />
-                                <Bed id="zi4-einzel" x={450} y={40} width={38} height={50} />
-                                {/* Bad unter Zi 4 */}
-                                <rect x="360" y="110" width="70" height="80" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
-                                <text x="395" y="155" textAnchor="middle" fontSize="8" fill="#666">Bad</text>
+                                    {/* Zimmer 3 */}
+                                    <rect x="405" y="10" width="95" height="85" fill="#e8f4e8" stroke="#333" strokeWidth="1.5" />
+                                    <text x="452" y="28" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#333">Zi 3</text>
+                                    <Bed id="zi3-a" x={435} y={38} width={40} height={48} />
+                                    <rect x="405" y="95" width="50" height="75" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                    <text x="430" y="138" textAnchor="middle" fontSize="7" fill="#666">Bad</text>
 
-                                {/* ===== ZIMMER 3 ===== */}
-                                <rect x="500" y="10" width="120" height="100" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
-                                <text x="560" y="30" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#333">Zi 3</text>
-                                <Bed id="zi3-a" x={540} y={40} width={38} height={50} />
-                                {/* Bad unter Zi 3 */}
-                                <rect x="500" y="110" width="60" height="80" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
-                                <text x="530" y="155" textAnchor="middle" fontSize="8" fill="#666">Bad</text>
+                                    {/* Zimmer 2 */}
+                                    <rect x="500" y="10" width="100" height="85" fill="#e8f4e8" stroke="#333" strokeWidth="1.5" />
+                                    <text x="550" y="28" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#333">Zi 2</text>
+                                    <Bed id="zi2-a" x={513} y={38} width={40} height={48} />
+                                    <Bed id="zi2-b" x={563} y={38} width={40} height={48} />
+                                    <rect x="500" y="95" width="50" height="75" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
+                                    <text x="525" y="138" textAnchor="middle" fontSize="7" fill="#666">Bad</text>
 
-                                {/* ===== ZIMMER 2 ===== */}
-                                <rect x="620" y="10" width="120" height="100" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
-                                <text x="680" y="30" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#333">Zi 2</text>
-                                {/* 2 Einzelbetten */}
-                                <Bed id="zi2-a" x={635} y={40} width={38} height={50} />
-                                <Bed id="zi2-b" x={685} y={40} width={38} height={50} />
-                                {/* Bad unter Zi 2 */}
-                                <rect x="620" y="110" width="60" height="80" fill="#e8f0f8" stroke="#333" strokeWidth="1" />
-                                <text x="650" y="155" textAnchor="middle" fontSize="8" fill="#666">Bad</text>
+                                    {/* Treppe rechts */}
+                                    <rect x="600" y="10" width="55" height="55" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
+                                    <circle cx="627" cy="37" r="20" fill="none" stroke="#999" strokeWidth="1" />
+                                    <circle cx="627" cy="37" r="5" fill="#999" />
+                                    <text x="627" y="78" textAnchor="middle" fontSize="7" fill="#666">Treppe</text>
 
-                                {/* ===== TREPPE RECHTS ===== */}
-                                <rect x="740" y="10" width="70" height="70" fill="#f0f0f0" stroke="#333" strokeWidth="1" />
-                                <circle cx="775" cy="45" r="25" fill="none" stroke="#999" strokeWidth="1" />
-                                <circle cx="775" cy="45" r="5" fill="#999" />
-                                <text x="775" y="95" textAnchor="middle" fontSize="8" fill="#666">Treppe</text>
+                                    {/* Flur rechts */}
+                                    <rect x="550" y="95" width="105" height="75" fill="#f5f5f5" stroke="#333" strokeWidth="1" />
 
-                                {/* Flur unten rechts */}
-                                <rect x="680" y="110" width="130" height="80" fill="#f5f5f5" stroke="#333" strokeWidth="1" />
-
-                                {/* Anbau rechts */}
-                                <rect x="810" y="10" width="85" height="180" fill="#e8e8e8" stroke="#333" strokeWidth="2" />
-                            </svg>
+                                    {/* Anbau */}
+                                    <rect x="655" y="10" width="60" height="160" fill="#eee" stroke="#333" strokeWidth="1.5" />
+                                </svg>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Pfarrhaus */}
+                    {/* Pfarrhaus - Card-basiert für Mobile */}
                     <div className="pfarrhaus-container">
-                        <h2 className="floor-title">⛪ Pfarrhaus (nebenan)</h2>
-                        <div className="pfarrhaus-plan">
-                            <svg viewBox="0 0 350 130" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="0" y="0" width="350" height="130" fill="#fafafa" />
-                                
-                                <rect x="10" y="10" width="150" height="110" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
-                                <text x="85" y="30" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#333">Zimmer 7</text>
-                                <Bed id="pfarr-zi7" x={55} y={45} width={38} height={50} />
-                                
-                                <rect x="180" y="10" width="150" height="110" fill="#e8f4e8" stroke="#333" strokeWidth="2" />
-                                <text x="255" y="30" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#333">Zimmer 8</text>
-                                <Bed id="pfarr-zi8" x={225} y={45} width={38} height={50} />
-
-                                <line x1="170" y1="10" x2="170" y2="120" stroke="#333" strokeWidth="2" strokeDasharray="5,3" />
-                            </svg>
+                        <div className="floor-header">
+                            <h2 className="floor-title">⛪ Pfarrhaus</h2>
+                            <span className="scroll-hint">5 Betten im Nebengebäude</span>
+                        </div>
+                        <div className="pfarrhaus-grid">
+                            <PfarrhausBed id="pfarr-1" label="Bett 1" />
+                            <PfarrhausBed id="pfarr-2" label="Bett 2" />
+                            <PfarrhausBed id="pfarr-3" label="Bett 3" />
+                            <PfarrhausBed id="pfarr-4" label="Bett 4" />
+                            <PfarrhausBed id="pfarr-5" label="Bett 5" />
                         </div>
                     </div>
 
@@ -642,11 +868,26 @@
                         </div>
                     </div>
 
+                    {/* Lightbox für Original-Grundriss */}
+                    {showPlan && (
+                        <div className="lightbox" onClick={() => setShowPlan(false)}>
+                            <div className="lightbox-header">
+                                <span className="lightbox-title">Original-Grundriss</span>
+                                <button className="lightbox-close" onClick={() => setShowPlan(false)}>×</button>
+                            </div>
+                            <div className="lightbox-image-container" onClick={e => e.stopPropagation()}>
+                                <img src="/Grundrisse.jpg" alt="Grundriss Gästehaus" className="lightbox-image" />
+                            </div>
+                            <p className="lightbox-hint">Zum Zoomen: Pinch-Geste oder Doppeltippen</p>
+                        </div>
+                    )}
+
                     {/* Modal */}
                     {modalOpen && selectedBed && (
                         <div className="modal-overlay" onClick={closeModal}>
                             <div className="modal" onClick={e => e.stopPropagation()}>
-                                <h2>{bookings[selectedBed] ? '📝 Buchung bearbeiten' : '✨ Bett reservieren'}</h2>
+                                <div className="modal-handle"></div>
+                                <h2>{bookings[selectedBed] ? '📝 Bearbeiten' : '✨ Reservieren'}</h2>
                                 <p className="modal-room">
                                     {BEDS[selectedBed].room} – {BEDS[selectedBed].type === 'double' ? 'Doppelbett' : 'Einzelbett'}
                                 </p>
@@ -670,6 +911,8 @@
                                     autoFocus
                                     disabled={saving}
                                     onKeyDown={e => e.key === 'Enter' && handleBook()}
+                                    autoComplete="name"
+                                    autoCapitalize="words"
                                 />
 
                                 {BEDS[selectedBed].type === 'double' && (
@@ -681,6 +924,8 @@
                                         onChange={e => setInputName2(e.target.value)}
                                         disabled={saving}
                                         onKeyDown={e => e.key === 'Enter' && handleBook()}
+                                        autoComplete="name"
+                                        autoCapitalize="words"
                                     />
                                 )}
 
@@ -693,8 +938,8 @@
                                             {saving ? '...' : 'Stornieren'}
                                         </button>
                                     )}
-                                    <button className="btn btn-primary" onClick={handleBook} disabled={saving}>
-                                        {saving ? 'Speichern...' : (bookings[selectedBed] ? 'Ändern' : 'Buchen')}
+                                    <button className="btn btn-primary" onClick={handleBook} disabled={saving || !inputName.trim()}>
+                                        {saving ? '...' : (bookings[selectedBed] ? 'Ändern' : 'Buchen')}
                                     </button>
                                 </div>
                             </div>
