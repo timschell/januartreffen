@@ -34,15 +34,16 @@ Interaktive Zimmerbelegung für das Januartreffen der Brettspielfamilie.
 
 1. Git Repository pushen
 2. In Dokploy als "Application" hinzufügen (Dockerfile)
-3. Environment Variable `DATABASE_URL` setzen
+3. Environment Variable `DATABASE_URL` setzen (ohne sie startet die App nicht)
 4. Domain `januartreffen.brettspielfamilie.de` konfigurieren
 5. Port: 3000
+6. Kein Auto-Deploy: nach jedem Push auf `main` in Dokploy von Hand auf „Deploy“ klicken
 
 ## Lokale Entwicklung
 
 ```bash
 npm install
-DATABASE_URL="postgresql://..." npm start
+DATABASE_URL="postgresql://BENUTZER:PASSWORT@localhost:5432/DATENBANK" npm start
 ```
 
 Server läuft dann auf http://localhost:3000

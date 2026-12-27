@@ -3,12 +3,19 @@ const { Pool } = require('pg');
 const cors = require('cors');
 const path = require('path');
 
+// Zugangsdaten kommen ausschließlich aus der Umgebung (Dokploy) – keine Standardwerte im Code.
+const missingEnv = ['DATABASE_URL'].filter((name) => !process.env[name]);
+if (missingEnv.length > 0) {
+  console.error(`❌ Start abgebrochen: Umgebungsvariable fehlt: ${missingEnv.join(', ')} (in Dokploy unter „Environment“ setzen).`);
+  process.exit(1);
+}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 // PostgreSQL Connection
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || 'postgresql://admin:1qay2wsx3edc@brettspielfamilie-januartreffen-l7qxvz:5432/januartreffen',
+  connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : false
 });
 
